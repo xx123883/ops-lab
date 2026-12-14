@@ -1,45 +1,52 @@
-# Day 1 · 环境搭建与基础命令
+# Day 1 · 环境搭建 + GitHub 仓库
 
-日期：2026-12-__
+日期：2026-12-14
 
-## 一、环境信息
+## 环境信息
 
 | 项 | 值 |
 |---|---|
-| 系统版本 | Rocky Linux 9.x |
-| 主机名 | |
-| IP 地址 | |
-| 网卡名 | |
-| CPU / 内存 / 磁盘 | |
+| 系统 | Rocky Linux 9.9 (Blue Onyx) |
+| 内核 | 5.14.0-741.22.1.el9_9.x86_64 |
+| 主机名 | rocky-csa |
+| IP | 192.168.109.130（ens160，NAT / DHCP） |
+| CPU / 内存 / 磁盘 | 4 vCPU / 4 GB / 40 GB（VMware） |
+| 用户 | caoxiang（管理员，有 sudo） |
+| 快照 | `base-clean`（装完系统、未做任何实验） |
 
-命令：`hostnamectl`　`ip a`　`free -h`　`df -h`　`uname -r`
+## 今天做了什么
 
-## 二、今天学的命令
+- VMware Workstation 新建虚机，装 Rocky 9.9（Minimal Install），自动分区
+- 创建用户 `caoxiang` 并勾选 administrator，验证 `sudo whoami` → root
+- 验证 root 密码、`su -` 切换正常
+- 主机名从 localhost 改为 `rocky-csa`
+- 从 Windows 用 SSH 连入：`ssh caoxiang@192.168.109.130`
+- 打快照 `base-clean`
+- 建 GitHub 仓库 `ops-lab`，推送 README + 本文件
 
-| 命令 | 作用 | 例子 |
-|---|---|---|
-| `ls` | 列目录 | `ls -lh /etc` |
-| `cp` | 复制 | `cp -r /etc/nginx /tmp/` |
-| `mv` | 移动 / 改名 | `mv a.txt b.txt` |
-| `rm` | 删除 | `rm -rf /tmp/test` |
-| `find` | 按条件查找 | `find /etc -name "*.conf"` |
-| `grep` | 过滤文本 | `grep -i error /var/log/messages` |
-| `>` `>>` `2>` | 重定向 | `ls > /tmp/list.txt` |
-| `\|` | 管道 | `ps aux \| grep nginx` |
-| `vim` | 编辑器 | `vim /etc/hosts` |
+## 学到的命令
 
-## 三、练习
+```bash
+hostnamectl              # 系统信息
+ip a                     # 看网卡和 IP
+sudo -i                  # 切到 root（普通用户提权）
+su -                     # 切到 root（需 root 密码）
+sudo hostnamectl set-hostname rocky-csa
+```
 
-- [ ] 建目录 `/tmp/lab/{a,b,c}`（用一条命令）
-- [ ] 把 `/etc` 下 3 天内修改过的 `.conf` 文件找出来，存到 `/tmp/conf.list`
-- [ ] 用 `grep` + 重定向，把 `/var/log/messages` 里含 `error` 的行存到 `/tmp/err.txt`
+## 踩的坑
 
-## 四、踩的坑
+1. **虚机打不开，报 `DevicePowerOn failed`**
+   - 原因：VMCI 驱动服务缺失，`.vmx` 里 `vmci0.present = "TRUE"` 去连一个不存在的服务
+   - 解决：把 `.vmx` 改成 `vmci0.present = "FALSE"`（原文件备份为 `Rocky9.vmx.bak`）
+2. **`sudo` 输密码时屏幕没反应**
+   - Linux 输密码不回显，正常现象；输完直接回车
+3. **`git push` 报 `Repository not found`**
+   - 原因：命令里写了占位符 `你的用户名`
+   - 解决：`git remote set-url origin https://github.com/xx123883/ops-lab.git`
+4. **`ping` 报 usage error**
+   - 忘了带目标：`ping -c 3 www.baidu.com`
 
-> 每条写：现象 → 我以为是 → 实际原因 → 怎么解决
+## 明天第一件事
 
-1.
-
-## 五、明天第一件事
-
--
+RHCSA 第 1 天：文件与目录操作 + `find`/`grep` + 管道重定向 + vim
